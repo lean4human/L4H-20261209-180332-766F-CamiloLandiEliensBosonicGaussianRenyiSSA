@@ -9,5 +9,35 @@
   "harness_revision": "7c4d354f939d2feac97eac7fb0ee0a1ef09fe091",
   "repository": "lean4human/L4H-20261209-180332-766F-CamiloLandiEliensBosonicGaussianRenyiSSA",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a bosonic Gaussian covariance \\(V\\) and a set of modes \\(X\\), let \\(V_X\\) and \\(\\Omega_X\\) be the principal restrictions of the covariance and the symplectic form to the two quadratures of each mode in \\(X\\). Define\n$$\ns_\\alpha(\\nu)=\\frac{\\log\\!\\left[\\left(\\frac{\\nu+1}{2}\\right)^\\alpha-\\left(\\frac{\\nu-1}{2}\\right)^\\alpha\\right]}{\\alpha-1},\n\\qquad\nS_\\alpha(V_X)=\\frac12\\sum_{\\lambda\\in\\operatorname{spec}(V_X^{1/2}(i\\Omega_X)V_X^{1/2})}s_\\alpha(|\\lambda|).\n$$\nThe sum counts eigenvalues with multiplicity and is zero for \\(X=\\varnothing\\). Prove that for every finite number of modes, every physical covariance \\(V\\), every triple of pairwise disjoint sets of modes \\(A,B,C\\), and every real \\(0<\\alpha\\le 2\\) with \\(\\alpha\\ne 1\\),\n$$\nS_\\alpha(V_{A\\cup B})+S_\\alpha(V_{B\\cup C})\n\\ge S_\\alpha(V_{A\\cup B\\cup C})+S_\\alpha(V_B).\n$$",
+          "title": "Strong subadditivity of bosonic Gaussian Rényi entropy for 0 < α ≤ 2, α ≠ 1",
+          "value": "The inequality makes the Rényi conditional mutual information of finite bosonic Gaussian covariances nonnegative throughout the registered range."
+        },
+        "zh": {
+          "statement": "设 \\(V\\) 为玻色高斯态的协方差矩阵。对模集合 \\(X\\)，同时保留 \\(X\\) 中每个模的两个正交分量，得到协方差矩阵和辛形式的主子矩阵 \\(V_X\\) 和 \\(\\Omega_X\\)。定义\n$$\ns_\\alpha(\\nu)=\\frac{\\log\\!\\left[\\left(\\frac{\\nu+1}{2}\\right)^\\alpha-\\left(\\frac{\\nu-1}{2}\\right)^\\alpha\\right]}{\\alpha-1},\n\\qquad\nS_\\alpha(V_X)=\\frac12\\sum_{\\lambda\\in\\operatorname{spec}(V_X^{1/2}(i\\Omega_X)V_X^{1/2})}s_\\alpha(|\\lambda|).\n$$\n特征值按重数计入，\\(X=\\varnothing\\) 时和为零。证明对任意有限模数、任意物理协方差矩阵 \\(V\\)、任意三个两两不交的模集合 \\(A,B,C\\)，以及每个满足 \\(0<\\alpha\\le 2\\) 且 \\(\\alpha\\ne 1\\) 的实数 \\(\\alpha\\)，均有\n$$\nS_\\alpha(V_{A\\cup B})+S_\\alpha(V_{B\\cup C})\n\\ge S_\\alpha(V_{A\\cup B\\cup C})+S_\\alpha(V_B).\n$$",
+          "title": "玻色高斯态 Rényi 熵在 0 < α ≤ 2 且 α ≠ 1 时的强次可加性",
+          "value": "该不等式给出了有限模玻色高斯态在本题所列阶数范围内 Rényi 条件互信息非负的依据。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Giancarlo Camilo",
+          "Gabriel T. Landi",
+          "Sebas Eliëns"
+        ],
+        "locator": "§ IV.A, p. 5, paragraph after Eq. (47) discussing Fig. 1, specifically the validity range of the bosonic conjecture. The definition of conditional mutual information is Eq. (6), p. 2, and the covariance entropy is Eq. (14), p. 3.",
+        "path": "README.md",
+        "prior_credit": "Camilo, Landi and Eliëns propose the interval on the basis of numerical evidence in § IV.A and review the order-two proof credited to Adesso, Girolami and Serafini in reference [45]. The paper identifies order one with the known von Neumann entropy case. This registration covers the covariance formula at positive orders through two other than one.",
+        "revision": "b35f1cb58e16810b51fad42abf6d30f8a6420c55",
+        "sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda"
+      },
+      "state": "preparing",
+      "target_digest": "fbefa6e60f874e56d82d0a8fab236e3ce292a0686e5c373da8df099acfb08cc2"
+    }
+  }
 }
