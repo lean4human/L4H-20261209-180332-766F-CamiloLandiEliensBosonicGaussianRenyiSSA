@@ -24,6 +24,30 @@
           "value": "该不等式给出了有限模玻色高斯态在本题所列阶数范围内 Rényi 条件互信息非负的依据。"
         }
       },
+      "review": {
+        "boundary_cases": "Empty subsystems and the zero-mode system give zero empty entropy sums. Physical data allow unit symplectic eigenvalues, and order two is included. Orders zero and one require their respective limiting interpretations.",
+        "correspondence": {
+          "conclusion": "The sum of the AB and BC entropies is at least the ABC entropy plus the B entropy. This is nonnegativity of the Eq. (6) conditional quantity.",
+          "correspondence": "Complex conjugation reconciles the uncertainty sign. Whole-mode principal reductions give the Gaussian subsystem covariances. Similarity of the Hermitian sandwich to iΩ_X V_X and paired eigenvalues give the factor of one half.",
+          "definitions": "Equations (8) and (10) give the symplectic form and physical covariance. Equations (11) and (14) specify the symplectic spectrum and entropy. Section IV.A describes mode restrictions after Eq. (46).",
+          "hypotheses": "Every finite real symmetric physical covariance and every triple of pairwise disjoint mode sets are included, at real α with 0 < α ≤ 2 and α ≠ 1.",
+          "reviewer": "site-review-SXRK4kkTNbv_y6eNFWUebhqJkNA_f3t60ciyw2KaFdU",
+          "scope": "The registered target is the finite bosonic covariance validity subproblem at the stated positive orders. Separate questions concern the order-zero limit, sharpness above two, and the fermionic validity range. The order-one von Neumann case is classical.",
+          "source_statement": "The fixed paper’s § IV.A, p. 5, after Eq. (47) conjectures universal bosonic validity on [0, 2]. Section V, p. 7, asks for a proof. The registered part uses positive orders through two other than one."
+        },
+        "dependencies": "The frozen Lean file imports Mathlib for matrices, complex Hermitian order, continuous functional calculus, eigenvalues and finite mode sets. The later TrureTuring proof is cited separately.",
+        "domains": "The mode count is a natural number, matrix entries are real and the uncertainty matrix is complex Hermitian. The three subsystems are finite sets of modes, and the Rényi order is real.",
+        "evidence": {
+          "audit_sha256": "4f1972e29b0e38ceb4e432f09d2729d3bd3424e2265fa2c7d98fd60f5e1d864a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "956bb23b1c3599234c8b6b1b739cc512ba9b5f4ef01ca676fe19f231e06a0aa4"
+        },
+        "nonvacuity": "For three modes, V equal to I and A, B and C the distinct singleton sets satisfy the hypotheses. V equal to 2I is a mixed admissible example with nonzero subsystem entropies.",
+        "preparer": "site-publication-b35f1cb58e16810b51fad42abf6d30f8a6420c55",
+        "reviewer": "site-review-SXRK4kkTNbv_y6eNFWUebhqJkNA_f3t60ciyw2KaFdU",
+        "source_sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda",
+        "target_digest": "fbefa6e60f874e56d82d0a8fab236e3ce292a0686e5c373da8df099acfb08cc2"
+      },
       "source": {
         "authors": [
           "Giancarlo Camilo",
@@ -36,7 +60,7 @@
         "revision": "b35f1cb58e16810b51fad42abf6d30f8a6420c55",
         "sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fbefa6e60f874e56d82d0a8fab236e3ce292a0686e5c373da8df099acfb08cc2"
     }
   }
