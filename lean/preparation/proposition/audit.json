@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The direct sum for n equal to zero has no blocks. The Lean index type Fin 0 × Fin 2 is empty.",
+      "clause": "symplectic-form",
+      "conclusion": "The definition returns the real canonical matrix on the mode and quadrature product. Both coordinates of a given mode occupy one block.",
+      "definitions": "Equation (8) uses one i times Pauli sigma-y block per mode. Reindexing minus Matrix.J from the two quadrature blocks into mode order gives the displayed direct sum.",
+      "dependencies": "Target.lean uses the Mathlib Matrix.J convention and an equivalence between the mode product indices and the two Fin n blocks.",
+      "hypotheses": "The canonical form is fixed by the mode count. The target supplies no additional input choice of symplectic form or scale.",
+      "nonvacuity": "For one mode the two quadratures give the single nonzero skew block that appears inside the displayed pmatrix.",
+      "quantifiers": "Every natural number n has the same construction on its finite set of modes. Each mode has two quadrature indices.",
+      "scope_and_credit": "The finite-mode quadrature convention comes from Camilo, Landi and Eliëns, arXiv:1810.07070v2, § II.A, Eq. (8).",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The positive semidefinite constraint allows saturation, including covariance matrices with a symplectic eigenvalue equal to one.",
+      "clause": "physical-covariance",
+      "conclusion": "The physicality hypothesis represents Eq. (10) with the equivalent choice of sign. The equivalence of index orders preserves symmetry and the Hermitian order.",
+      "definitions": "The target reindexes V into even and odd quadrature slots, checks real symmetry there and tests the Hermitian matrix V plus i times the canonical form for positive semidefiniteness.",
+      "dependencies": "Target.lean uses Mathlib submatrices, the real to complex embedding, Complex.I and the Hermitian positive semidefinite predicate.",
+      "hypotheses": "The frozen source uses real symmetric V. Entrywise conjugation for such V and real Ω interchanges the two uncertainty matrices and preserves positive semidefiniteness.",
+      "nonvacuity": "The identity covariance is real symmetric and satisfies the uncertainty condition because iΩ is Hermitian and squares to the identity.",
+      "quantifiers": "The implication in the target takes an arbitrary real covariance matrix on the full finite mode system and requires its physicality.",
+      "scope_and_credit": "Equation (10) is the uncertainty condition in the cited paper. The frozen manuscript makes the change of sign explicit through complex conjugation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty mode set retains no quadrature, and the full mode set retains every quadrature of the input system.",
+      "clause": "mode-restriction",
+      "conclusion": "The two restricted matrices are the covariance and symplectic form of the Gaussian subsystem. Equation (46) describes the same principal blocks for tripartite reductions.",
+      "definitions": "The subtype selects indices p with the mode component p.1 in X and retains both quadratures. The same map selects the rows and columns of V and Ω.",
+      "dependencies": "The slice uses Matrix.submatrix twice via the same mode membership subtype, as shown by the arguments of gaussianRenyiEntropy in the target.",
+      "hypotheses": "A mode reduction selects complete pairs of quadratures in the canonical form and the physical covariance on the same full system.",
+      "nonvacuity": "A singleton mode set retains a two-by-two covariance block and the corresponding standard symplectic block.",
+      "quantifiers": "Every finite mode set X determines two principal restrictions. The target uses them at each of the four sets in the inequality.",
+      "scope_and_credit": "The restriction implements the block deletion described in § IV.A immediately after Eq. (46), with mode coordinates fixed by § II.A.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At ν equal to one the second powered term is zero for positive order, and the scalar contribution is zero. The eigenvalue sum on an empty index type is zero.",
+      "clause": "spectral-entropy",
+      "conclusion": "The half-sum over absolute eigenvalues counts each positive symplectic eigenvalue once per multiplicity, giving the entropy in Eq. (14).",
+      "definitions": "The scalar uses real logarithm and real powers. The square-root sandwich is the Hermitian representative of iΩ_X V_X. Its signed spectrum pairs the positive eigenvalues of Eq. (11) with their negatives.",
+      "dependencies": "Mathlib CFC.sqrt and the finite Hermitian eigenvalue family implement the formula. Principal restrictions preserve physicality and select the Hermitian branch.",
+      "hypotheses": "On physical reductions the covariance is positive definite and the sandwich is Hermitian. The order is positive and differs from one, so the logarithm has positive argument and the denominator is nonzero.",
+      "nonvacuity": "The covariance 2I has all positive symplectic eigenvalues equal to two, so the sum evaluates the scalar entropy on non-pure input.",
+      "quantifiers": "For every allowed order and every mode reduction, each Hermitian eigenvalue of the associated operator is counted with its multiplicity.",
+      "scope_and_credit": "The signed-spectrum formula rewrites the paper’s covariance entropy in § II.A, Eqs. (11) and (14). The target expresses that covariance formula.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Order two is included. Order zero needs a limit convention and order one has the von Neumann limit. Empty sets and spectral values equal to one occur within the selected scope.",
+      "clause": "universal-range",
+      "conclusion": "The universal statement covers all tripartite reductions at the selected orders. If there are additional modes, restricting to the union gives the corresponding tripartite covariance.",
+      "definitions": "The mode set type is Finset (Fin n). Its three disjointness implications account for all three unordered pairs.",
+      "dependencies": "The quantified predicate uses the preceding physical covariance definition and the Mathlib finite-set disjointness relation.",
+      "hypotheses": "The three order implications are strict positivity, order at most two, and order different from one. The physicality premise is imposed once on V.",
+      "nonvacuity": "Choosing n equal to three and taking the three distinct singleton mode sets in an identity or scaled-identity covariance satisfies the set and physicality assumptions.",
+      "quantifiers": "The target quantifies over every natural n, real covariance V passing the physicality test, three pairwise disjoint finite mode sets, and real order in the specified range.",
+      "scope_and_credit": "Section IV.A proposes bosonic validity through order two and § V reiterates it. The archived positive-order covariance subproblem is the scope of this registration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Either outside subsystem can be empty, in which case the two sides coincide. The condition includes the established determinant endpoint at order two.",
+      "clause": "strong-subadditivity",
+      "conclusion": "Moving the last two terms of Eq. (6) to the right gives the weak greater-than-or-equal sign and the exact four terms shown in the frozen target.",
+      "definitions": "The local function S computes the entropy of the principal covariance and form on X. The four calls are on A union B, B union C, A union B union C and B.",
+      "dependencies": "The inequality uses only the real entropy defined in the target, Mathlib finite-set union and real order. The cited upstream result supplies a separate proof.",
+      "hypotheses": "The previously bound physicality, order range and disjointness are the hypotheses for the four evaluations. The sets may omit other modes of V.",
+      "nonvacuity": "Three distinct singleton subsystems in a physical direct sum give an admissible tuple in which all four covariance restrictions are defined.",
+      "quantifiers": "The four entropy terms use the same V and order α for every tuple satisfying the earlier premises, with B distinguished as the conditioning subsystem.",
+      "scope_and_credit": "The authors state the general bosonic conjecture in § IV.A. Equation (47) recalls the order-two proof of Adesso, Girolami and Serafini, reference [45].",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The formula has a valid logarithm at spectral value one because the bracket equals one. Empty sets produce an empty sum, including when n is zero.",
+      "clause": "empty-sets-and-pure-modes",
+      "conclusion": "The empty entropy is zero and the scalar contribution at a unit eigenvalue is zero at every allowed order. The target asserts strong subadditivity at these boundaries.",
+      "definitions": "For the empty selection the principal index subtype is empty. A symplectic eigenvalue of one occurs as an absolute eigenvalue of the Hermitian sandwich.",
+      "dependencies": "The finite Hermitian eigenvalue sum, real power of zero at positive exponent and finite-set quantification account for the stated boundary conventions.",
+      "hypotheses": "The hypotheses are pairwise disjointness and positive semidefinite physicality. These admit empty selections and saturated uncertainty inequalities.",
+      "nonvacuity": "The identity covariance has unit symplectic eigenvalues on any nonempty mode selection. Taking a selection to be empty also meets the disjointness condition.",
+      "quantifiers": "The same universal quantifiers cover both empty mode selections and physical covariances with unit symplectic eigenvalues.",
+      "scope_and_credit": "The manuscript’s conventions agree with Eq. (11), where the lower bound on the symplectic eigenvalues is inclusive, and with the positive-order formula in Eq. (14).",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "956bb23b1c3599234c8b6b1b739cc512ba9b5f4ef01ca676fe19f231e06a0aa4",
+  "repository": "lean4human/L4H-20261209-180332-766F-CamiloLandiEliensBosonicGaussianRenyiSSA",
+  "reviewer_operation": "site-review-SXRK4kkTNbv_y6eNFWUebhqJkNA_f3t60ciyw2KaFdU",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript specifies the mode coordinates, physicality, whole-mode reductions, covariance spectrum formula, real order range, disjointness and direction of the four-term inequality. The anchored clauses account for all of these and the stated boundary conventions. The scope agrees with the positive-order subproblem recorded in the archive of the paper’s § IV.A conjecture.",
+  "source_digest": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda",
+  "target_id": "proposition"
+}

@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For \\(n\\ge 0\\) modes, use \\(\\Omega=\\bigoplus_{j=1}^{n}\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}\\).",
+      "id": "symplectic-form",
+      "lean_fragment": "noncomputable def BosonicGaussianRenyi.symplecticForm (n : ℕ) :\n    Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ :=\n  let e := ((Equiv.prodComm (Fin n) (Fin 2)).trans\n    (Equiv.prodCongr finTwoEquiv (Equiv.refl (Fin n)))).trans\n      (Equiv.boolProdEquivSum (Fin n))\n  (-Matrix.J (Fin n) ℝ).submatrix e e",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The real \\(2n\\times 2n\\) matrix \\(V\\) is symmetric and \\(V+i\\Omega\\succeq 0\\) as a complex Hermitian matrix. The paper uses \\(V-i\\Omega\\succeq 0\\), which is equivalent by complex conjugation.",
+      "id": "physical-covariance",
+      "lean_fragment": "def BosonicGaussianRenyi.physicalCovariance {n : ℕ}\n    (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ) : Prop :=\n  let e : Fin (2 * n) ≃ Fin n × Fin 2 :=\n    (finCongr (Nat.mul_comm 2 n)).trans finProdFinEquiv.symm\n  let W := V.submatrix e e\n  let toBlock (i : Fin (2 * n)) : Fin n ⊕ Fin n :=\n    if i.val % 2 = 0 then Sum.inl ((Fin.cast (Nat.mul_comm 2 n) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 n) i).divNat)\n  W.IsSymm ∧\n    (W.map Complex.ofReal + Complex.I • (-Matrix.J (Fin n) ℂ).submatrix toBlock toBlock).PosSemidef",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a bosonic Gaussian covariance \\(V\\) and a set of modes \\(X\\), let \\(V_X\\) and \\(\\Omega_X\\) be the principal restrictions of the covariance and the symplectic form to the two quadratures of each mode in \\(X\\).",
+      "id": "mode-restriction",
+      "lean_fragment": "def BosonicGaussianRenyi.reducedCovariance {n : ℕ}\n    (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ) (X : Finset (Fin n)) :\n    Matrix {p : Fin n × Fin 2 // p.1 ∈ X} {p : Fin n × Fin 2 // p.1 ∈ X} ℝ :=\n  V.submatrix (fun p : {q : Fin n × Fin 2 // q.1 ∈ X} => p.1)\n    (fun p : {q : Fin n × Fin 2 // q.1 ∈ X} => p.1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define\n$$\ns_\\alpha(\\nu)=\\frac{\\log\\!\\left[\\left(\\frac{\\nu+1}{2}\\right)^\\alpha-\\left(\\frac{\\nu-1}{2}\\right)^\\alpha\\right]}{\\alpha-1},\n\\qquad\nS_\\alpha(V_X)=\\frac12\\sum_{\\lambda\\in\\operatorname{spec}(V_X^{1/2}(i\\Omega_X)V_X^{1/2})}s_\\alpha(|\\lambda|).\n$$\nThe sum counts eigenvalues with multiplicity and is zero for \\(X=\\varnothing\\).",
+      "id": "spectral-entropy",
+      "lean_fragment": "noncomputable def BosonicGaussianRenyi.symplecticOperator {ι : Type*}\n    [Fintype ι] [DecidableEq ι] (V ω : Matrix ι ι ℝ) : Matrix ι ι ℂ :=\n  CFC.sqrt (V.map Complex.ofReal) * (Complex.I • ω.map Complex.ofReal) *\n    CFC.sqrt (V.map Complex.ofReal)\n\n/-- The entropy contribution of one symplectic eigenvalue. -/\nnoncomputable def BosonicGaussianRenyi.renyiFunction (α ν : ℝ) : ℝ :=\n  Real.log (((ν + 1) / 2) ^ α - ((ν - 1) / 2) ^ α) / (α - 1)\n\n/-- Half the sum over the absolute values of the signed symplectic eigenvalues. -/\nnoncomputable def BosonicGaussianRenyi.gaussianRenyiEntropy {ι : Type*}\n    [Fintype ι] [DecidableEq ι] (α : ℝ) (V ω : Matrix ι ι ℝ) : ℝ :=\n  if h : (BosonicGaussianRenyi.symplecticOperator V ω).IsHermitian then\n    (1 / 2 : ℝ) * ∑ i, BosonicGaussianRenyi.renyiFunction α |h.eigenvalues i|\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every finite number of modes, every physical covariance \\(V\\), every triple of pairwise disjoint sets of modes \\(A,B,C\\), and every real \\(0<\\alpha\\le 2\\) with \\(\\alpha\\ne 1\\),",
+      "id": "universal-range",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ),\n    BosonicGaussianRenyi.physicalCovariance V → ∀ A B C : Finset (Fin n),\n      Disjoint A B → Disjoint A C → Disjoint B C → ∀ α : ℝ,\n        0 < α → α ≤ 2 → α ≠ 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS_\\alpha(V_{A\\cup B})+S_\\alpha(V_{B\\cup C})\n\\ge S_\\alpha(V_{A\\cup B\\cup C})+S_\\alpha(V_B).\n$$",
+      "id": "strong-subadditivity",
+      "lean_fragment": "          let S := fun X : Finset (Fin n) =>\n            BosonicGaussianRenyi.gaussianRenyiEntropy α\n              (BosonicGaussianRenyi.reducedCovariance V X)\n              (BosonicGaussianRenyi.reducedCovariance (BosonicGaussianRenyi.symplecticForm n) X)\n          S (A ∪ B) + S (B ∪ C) ≥ S (A ∪ B ∪ C) + S B",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The mode sets can be empty. Symplectic eigenvalues \\(\\nu=1\\) are allowed.",
+      "id": "empty-sets-and-pure-modes",
+      "lean_fragment": "noncomputable def BosonicGaussianRenyi.gaussianRenyiEntropy {ι : Type*}\n    [Fintype ι] [DecidableEq ι] (α : ℝ) (V ω : Matrix ι ι ℝ) : ℝ :=\n  if h : (BosonicGaussianRenyi.symplecticOperator V ω).IsHermitian then\n    (1 / 2 : ℝ) * ∑ i, BosonicGaussianRenyi.renyiFunction α |h.eigenvalues i|\n  else 0\n\n/-- Strong subadditivity of bosonic Gaussian covariance Rényi entropy. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ),\n    BosonicGaussianRenyi.physicalCovariance V → ∀ A B C : Finset (Fin n),\n      Disjoint A B → Disjoint A C → Disjoint B C → ∀ α : ℝ,\n        0 < α → α ≤ 2 → α ≠ 1 →\n          let S := fun X : Finset (Fin n) =>\n            BosonicGaussianRenyi.gaussianRenyiEntropy α\n              (BosonicGaussianRenyi.reducedCovariance V X)\n              (BosonicGaussianRenyi.reducedCovariance (BosonicGaussianRenyi.symplecticForm n) X)\n          S (A ∪ B) + S (B ∪ C) ≥ S (A ∪ B ∪ C) + S B",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-b35f1cb58e16810b51fad42abf6d30f8a6420c55",
+  "reading": {
+    "en": {
+      "contribution": "The target states the finite-mode covariance subproblem for every positive real order through two other than one. It retains whole mode pairs and uses the spectrum of a Hermitian representative to express Eq. (14).",
+      "credit": "Giancarlo Camilo, Gabriel T. Landi and Sebas Eliëns propose the general range in arXiv:1810.07070v2, § IV.A and § V. Equation (47) reviews the order-two proof of Adesso, Girolami and Serafini. TrureTuring supplies the later proof of the archived covariance subproblem.",
+      "motivation": "Rényi conditional mutual information is the four-term difference in Eq. (6). Its nonnegativity specifies when these finite bosonic Gaussian covariances retain strong subadditivity for the registered orders.",
+      "statement": "For a bosonic Gaussian covariance \\(V\\) and a set of modes \\(X\\), let \\(V_X\\) and \\(\\Omega_X\\) be the principal restrictions of the covariance and the symplectic form to the two quadratures of each mode in \\(X\\). Define\n$$\ns_\\alpha(\\nu)=\\frac{\\log\\!\\left[\\left(\\frac{\\nu+1}{2}\\right)^\\alpha-\\left(\\frac{\\nu-1}{2}\\right)^\\alpha\\right]}{\\alpha-1},\n\\qquad\nS_\\alpha(V_X)=\\frac12\\sum_{\\lambda\\in\\operatorname{spec}(V_X^{1/2}(i\\Omega_X)V_X^{1/2})}s_\\alpha(|\\lambda|).\n$$\nThe sum counts eigenvalues with multiplicity and is zero for \\(X=\\varnothing\\). Prove that for every finite number of modes, every physical covariance \\(V\\), every triple of pairwise disjoint sets of modes \\(A,B,C\\), and every real \\(0<\\alpha\\le 2\\) with \\(\\alpha\\ne 1\\),\n$$\nS_\\alpha(V_{A\\cup B})+S_\\alpha(V_{B\\cup C})\n\\ge S_\\alpha(V_{A\\cup B\\cup C})+S_\\alpha(V_B).\n$$",
+      "title": "Strong subadditivity of bosonic Gaussian Rényi entropy for 0 < α ≤ 2, α ≠ 1"
+    },
+    "zh": {
+      "contribution": "冻结目标将原文的成立区间落实为有限模协方差命题，取到二阶并排除一阶和零阶。它保留每个模的两个正交分量，以厄米代表的谱表示式 (14) 的熵。",
+      "credit": "Giancarlo Camilo、Gabriel T. Landi 和 Sebas Eliëns 在 arXiv:1810.07070v2 第 IV.A 节及第 V 节提出一般成立区间。式 (47) 回顾 Adesso、Girolami 和 Serafini 的二阶证明。TrureTuring 后来给出该协方差子问的固定形式化解答。",
+      "motivation": "论文式 (6) 用四项熵差定义 Rényi 条件互信息。该差值非负刻画有限模玻色高斯协方差在本题阶数范围内的强次可加性。",
+      "statement": "设 \\(V\\) 为玻色高斯态的协方差矩阵。对模集合 \\(X\\)，同时保留 \\(X\\) 中每个模的两个正交分量，得到协方差矩阵和辛形式的主子矩阵 \\(V_X\\) 和 \\(\\Omega_X\\)。定义\n$$\ns_\\alpha(\\nu)=\\frac{\\log\\!\\left[\\left(\\frac{\\nu+1}{2}\\right)^\\alpha-\\left(\\frac{\\nu-1}{2}\\right)^\\alpha\\right]}{\\alpha-1},\n\\qquad\nS_\\alpha(V_X)=\\frac12\\sum_{\\lambda\\in\\operatorname{spec}(V_X^{1/2}(i\\Omega_X)V_X^{1/2})}s_\\alpha(|\\lambda|).\n$$\n特征值按重数计入，\\(X=\\varnothing\\) 时和为零。证明对任意有限模数、任意物理协方差矩阵 \\(V\\)、任意三个两两不交的模集合 \\(A,B,C\\)，以及每个满足 \\(0<\\alpha\\le 2\\) 且 \\(\\alpha\\ne 1\\) 的实数 \\(\\alpha\\)，均有\n$$\nS_\\alpha(V_{A\\cup B})+S_\\alpha(V_{B\\cup C})\n\\ge S_\\alpha(V_{A\\cup B\\cup C})+S_\\alpha(V_B).\n$$",
+      "title": "玻色高斯态 Rényi 熵在 0 < α ≤ 2 且 α ≠ 1 时的强次可加性"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-180332-766F-CamiloLandiEliensBosonicGaussianRenyiSSA",
+  "review_scope": {
+    "boundary_cases": "Empty subsystems and the zero-mode system give zero empty entropy sums. Physical data allow unit symplectic eigenvalues, and order two is included. Orders zero and one require their respective limiting interpretations.",
+    "correspondence": {
+      "conclusion": "The sum of the AB and BC entropies is at least the ABC entropy plus the B entropy. This is nonnegativity of the Eq. (6) conditional quantity.",
+      "correspondence": "Complex conjugation reconciles the uncertainty sign. Whole-mode principal reductions give the Gaussian subsystem covariances. Similarity of the Hermitian sandwich to iΩ_X V_X and paired eigenvalues give the factor of one half.",
+      "definitions": "Equations (8) and (10) give the symplectic form and physical covariance. Equations (11) and (14) specify the symplectic spectrum and entropy. Section IV.A describes mode restrictions after Eq. (46).",
+      "hypotheses": "Every finite real symmetric physical covariance and every triple of pairwise disjoint mode sets are included, at real α with 0 < α ≤ 2 and α ≠ 1.",
+      "reviewer": "site-review-SXRK4kkTNbv_y6eNFWUebhqJkNA_f3t60ciyw2KaFdU",
+      "scope": "The registered target is the finite bosonic covariance validity subproblem at the stated positive orders. Separate questions concern the order-zero limit, sharpness above two, and the fermionic validity range. The order-one von Neumann case is classical.",
+      "source_statement": "The fixed paper’s § IV.A, p. 5, after Eq. (47) conjectures universal bosonic validity on [0, 2]. Section V, p. 7, asks for a proof. The registered part uses positive orders through two other than one."
+    },
+    "dependencies": "The frozen Lean file imports Mathlib for matrices, complex Hermitian order, continuous functional calculus, eigenvalues and finite mode sets. The later TrureTuring proof is cited separately.",
+    "domains": "The mode count is a natural number, matrix entries are real and the uncertainty matrix is complex Hermitian. The three subsystems are finite sets of modes, and the Rényi order is real.",
+    "nonvacuity": "For three modes, V equal to I and A, B and C the distinct singleton sets satisfy the hypotheses. V equal to 2I is a mixed admissible example with nonzero subsystem entropies.",
+    "preparer": "site-publication-b35f1cb58e16810b51fad42abf6d30f8a6420c55",
+    "reviewer": "site-review-SXRK4kkTNbv_y6eNFWUebhqJkNA_f3t60ciyw2KaFdU",
+    "source_sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda",
+    "target_digest": "fbefa6e60f874e56d82d0a8fab236e3ce292a0686e5c373da8df099acfb08cc2"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Giancarlo Camilo",
+      "Gabriel T. Landi",
+      "Sebas Eliëns"
+    ],
+    "locator": "§ IV.A, p. 5, paragraph after Eq. (47) discussing Fig. 1, specifically the validity range of the bosonic conjecture. The definition of conditional mutual information is Eq. (6), p. 2, and the covariance entropy is Eq. (14), p. 3.",
+    "path": "README.md",
+    "prior_credit": "Camilo, Landi and Eliëns propose the interval on the basis of numerical evidence in § IV.A and review the order-two proof credited to Adesso, Girolami and Serafini in reference [45]. The paper identifies order one with the known von Neumann entropy case. This registration covers the covariance formula at positive orders through two other than one.",
+    "revision": "b35f1cb58e16810b51fad42abf6d30f8a6420c55",
+    "sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda"
+  },
+  "source_digest": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda",
+  "sources": {
+    "README.md": {
+      "sha256": "0963d555c3c737345055725d4b13183cf85fd13e2763b6c7ebbface31859dbda"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder MatrixOrder\n\n/-- The standard symplectic form in mode–quadrature coordinates. -/\nnoncomputable def BosonicGaussianRenyi.symplecticForm (n : ℕ) :\n    Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ :=\n  let e := ((Equiv.prodComm (Fin n) (Fin 2)).trans\n    (Equiv.prodCongr finTwoEquiv (Equiv.refl (Fin n)))).trans\n      (Equiv.boolProdEquivSum (Fin n))\n  (-Matrix.J (Fin n) ℝ).submatrix e e\n\n/-- Symmetry and the positive semidefinite uncertainty matrix in interleaved\nquadrature coordinates. The even and odd indices select the two blocks of J. -/\ndef BosonicGaussianRenyi.physicalCovariance {n : ℕ}\n    (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ) : Prop :=\n  let e : Fin (2 * n) ≃ Fin n × Fin 2 :=\n    (finCongr (Nat.mul_comm 2 n)).trans finProdFinEquiv.symm\n  let W := V.submatrix e e\n  let toBlock (i : Fin (2 * n)) : Fin n ⊕ Fin n :=\n    if i.val % 2 = 0 then Sum.inl ((Fin.cast (Nat.mul_comm 2 n) i).divNat)\n    else Sum.inr ((Fin.cast (Nat.mul_comm 2 n) i).divNat)\n  W.IsSymm ∧\n    (W.map Complex.ofReal + Complex.I • (-Matrix.J (Fin n) ℂ).submatrix toBlock toBlock).PosSemidef\n\n/-- The principal submatrix retaining both quadratures of every mode in X. -/\ndef BosonicGaussianRenyi.reducedCovariance {n : ℕ}\n    (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ) (X : Finset (Fin n)) :\n    Matrix {p : Fin n × Fin 2 // p.1 ∈ X} {p : Fin n × Fin 2 // p.1 ∈ X} ℝ :=\n  V.submatrix (fun p : {q : Fin n × Fin 2 // q.1 ∈ X} => p.1)\n    (fun p : {q : Fin n × Fin 2 // q.1 ∈ X} => p.1)\n\n/-- The Hermitian representative of the signed symplectic spectrum on physical data. -/\nnoncomputable def BosonicGaussianRenyi.symplecticOperator {ι : Type*}\n    [Fintype ι] [DecidableEq ι] (V ω : Matrix ι ι ℝ) : Matrix ι ι ℂ :=\n  CFC.sqrt (V.map Complex.ofReal) * (Complex.I • ω.map Complex.ofReal) *\n    CFC.sqrt (V.map Complex.ofReal)\n\n/-- The entropy contribution of one symplectic eigenvalue. -/\nnoncomputable def BosonicGaussianRenyi.renyiFunction (α ν : ℝ) : ℝ :=\n  Real.log (((ν + 1) / 2) ^ α - ((ν - 1) / 2) ^ α) / (α - 1)\n\n/-- Half the sum over the absolute values of the signed symplectic eigenvalues. -/\nnoncomputable def BosonicGaussianRenyi.gaussianRenyiEntropy {ι : Type*}\n    [Fintype ι] [DecidableEq ι] (α : ℝ) (V ω : Matrix ι ι ℝ) : ℝ :=\n  if h : (BosonicGaussianRenyi.symplecticOperator V ω).IsHermitian then\n    (1 / 2 : ℝ) * ∑ i, BosonicGaussianRenyi.renyiFunction α |h.eigenvalues i|\n  else 0\n\n/-- Strong subadditivity of bosonic Gaussian covariance Rényi entropy. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (V : Matrix (Fin n × Fin 2) (Fin n × Fin 2) ℝ),\n    BosonicGaussianRenyi.physicalCovariance V → ∀ A B C : Finset (Fin n),\n      Disjoint A B → Disjoint A C → Disjoint B C → ∀ α : ℝ,\n        0 < α → α ≤ 2 → α ≠ 1 →\n          let S := fun X : Finset (Fin n) =>\n            BosonicGaussianRenyi.gaussianRenyiEntropy α\n              (BosonicGaussianRenyi.reducedCovariance V X)\n              (BosonicGaussianRenyi.reducedCovariance (BosonicGaussianRenyi.symplecticForm n) X)\n          S (A ∪ B) + S (B ∪ C) ≥ S (A ∪ B ∪ C) + S B\n",
+    "state": "preparing",
+    "target_digest": "fbefa6e60f874e56d82d0a8fab236e3ce292a0686e5c373da8df099acfb08cc2"
+  },
+  "target_id": "proposition"
+}
